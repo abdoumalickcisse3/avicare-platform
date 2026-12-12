@@ -1,16 +1,12 @@
 ---
-// Mentions légales — gabarit standard FR (éditeur, hébergeur, propriété
-// intellectuelle, responsabilité, droit applicable). Contenu placeholder
-// : accuracy > boilerplate (règle du brief). Tout ce qui ne peut être
-// fourni que par le porteur du projet (raison sociale, forme juridique,
-// capital, adresse, RCCM, hébergeur réel, directeur de publication) est
-// marqué par un jeton `{{PLACEHOLDER}}` explicite plutôt qu'inventé —
-// voir la liste complète dans task-5-report.md.
+// Mentions légales. Pas de société immatriculée à ce jour : l'éditeur est une personne physique,
+// donc ni RCCM, ni NINEA, ni capital — ces lignes reviendront le jour où une société existe.
+// Hébergeur : Contabo GmbH (RIPE, adresse IP de jawdi.app et app.jawdi.app, même serveur).
 import Base from "../layouts/Base.astro";
 
 const title = "Mentions légales | Jawdi";
 const description = "Éditeur, hébergement et propriété intellectuelle du site Jawdi.";
-const lastUpdated = "17 juillet 2026";
+const lastUpdated = "12 décembre 2026";
 const partnerEmail = import.meta.env.PUBLIC_PARTNER_EMAIL || "contact@jawdi.app";
 ---
 
@@ -25,28 +21,14 @@ const partnerEmail = import.meta.env.PUBLIC_PARTNER_EMAIL || "contact@jawdi.app"
 
   <section class="panel reveal">
     <div class="legal">
-      <p class="legal-notice">
-        Cette page est un gabarit à finaliser juridiquement. Chaque bloc
-        <code>&#123;&#123;PLACEHOLDER&#125;&#125;</code> doit être remplacé par une information exacte avant
-        toute mise en ligne publique définitive du site.
-      </p>
-
       <h2>1. Éditeur du site</h2>
       <p>
-        Le présent site est édité par <strong>{"{{RAISON_SOCIALE}}"}</strong>,
-        {" "}
-        <strong>{"{{FORME_JURIDIQUE}}"}</strong> au capital de <strong>{"{{CAPITAL_SOCIAL}}"}</strong>,
-        immatriculée au Registre du Commerce et du Crédit Mobilier (RCCM) sous le numéro
-        {" "}
-        <strong>{"{{RCCM}}"}</strong>, dont le siège social est situé
-        {" "}
-        <strong>{"{{ADRESSE_SIEGE}}"}</strong> ({"{{VILLE_PAYS}}"}).
+        Le site <code>jawdi.app</code> et l'application Jawdi sont édités par{" "}
+        <strong>Abdou Malick Cissé</strong>, entrepreneur individuel, à{" "}
+        <strong>Dakar, Sénégal</strong>.
       </p>
       <p>
-        Numéro d'identification fiscale (NINEA)&nbsp;: <strong>{"{{NINEA}}"}</strong>.
-      </p>
-      <p>
-        Directeur de la publication&nbsp;: <strong>{"{{DIRECTEUR_PUBLICATION}}"}</strong>.
+        Directeur de la publication&nbsp;: <strong>Abdou Malick Cissé</strong>.
       </p>
       <p>
         Contact&nbsp;: <a href={`mailto:${partnerEmail}`}>
@@ -56,24 +38,19 @@ const partnerEmail = import.meta.env.PUBLIC_PARTNER_EMAIL || "contact@jawdi.app"
 
       <h2>2. Hébergement</h2>
       <p>
-        Le site est hébergé par <strong>{"{{HEBERGEUR_NOM}}"}</strong>,
-        {" "}
-        <strong>{"{{HEBERGEUR_ADRESSE}}"}</strong>.
-      </p>
-      <p>
-        L'application Jawdi (accessible depuis ce site via le lien « Commencer gratuitement »)
-        est hébergée séparément&nbsp;: <strong>{"{{HEBERGEUR_APPLICATIF}}"}</strong>.
+        Le site et l'application sont hébergés par <strong>Contabo GmbH</strong>,
+        Welfenstraße 22, 81541 Munich, Allemagne.
       </p>
 
       <h2>3. Propriété intellectuelle</h2>
       <p>
         L'ensemble des éléments de ce site (textes, logo, mise en page, code) est la propriété
-        de {"{{RAISON_SOCIALE}}"}, sauf mention contraire, et est protégé par le droit de la
+        d'Abdou Malick Cissé, sauf mention contraire, et est protégé par le droit de la
         propriété intellectuelle. Toute reproduction, représentation ou adaptation, totale ou
         partielle, sans autorisation écrite préalable est interdite.
       </p>
       <p>
-        « Jawdi » et le logo associé sont des éléments distinctifs de {"{{RAISON_SOCIALE}}"}.
+        « Jawdi » et le logo associé sont des éléments distinctifs d'Abdou Malick Cissé.
       </p>
 
       <h2>4. Responsabilité</h2>
@@ -85,17 +62,15 @@ const partnerEmail = import.meta.env.PUBLIC_PARTNER_EMAIL || "contact@jawdi.app"
         automatique.
       </p>
       <p>
-        Ce site peut contenir des liens vers des sites tiers. {"{{RAISON_SOCIALE}}"} n'exerce
+        Ce site peut contenir des liens vers des sites tiers. Abdou Malick Cissé n'exerce
         aucun contrôle sur ces sites et décline toute responsabilité quant à leur contenu.
       </p>
 
       <h2>5. Droit applicable</h2>
       <p>
-        Les présentes mentions légales sont soumises au droit
-        {" "}
-        <strong>{"{{DROIT_APPLICABLE}}"}</strong>. En cas de litige, et à défaut d'accord
-        amiable, les tribunaux <strong>{"{{JURIDICTION_COMPETENTE}}"}</strong> seront seuls
-        compétents.
+        Les présentes mentions légales sont soumises au <strong>droit sénégalais</strong>. En cas
+        de litige, et à défaut d'accord amiable, les <strong>tribunaux de Dakar</strong> seront
+        seuls compétents.
       </p>
 
       <h2>6. Contact</h2>
