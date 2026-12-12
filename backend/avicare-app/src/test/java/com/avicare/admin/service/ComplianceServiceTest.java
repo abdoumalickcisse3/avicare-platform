@@ -15,6 +15,7 @@ import com.avicare.admin.domain.AdminAuditLog;
 import com.avicare.admin.dto.response.FarmPurgePreview;
 import com.avicare.admin.repository.AdminAuditLogRepository;
 import com.avicare.admin.spi.FarmDataExporter;
+import com.avicare.assistant.api.AssistantFacade;
 import com.avicare.common.api.exception.BusinessRuleException;
 import com.avicare.common.api.exception.ForbiddenException;
 import com.avicare.common.security.principal.UserRole;
@@ -51,6 +52,7 @@ class ComplianceServiceTest {
   @Mock FarmRepository farms;
   @Mock UserRepository users;
   @Mock IdentityFacade identityFacade;
+  @Mock AssistantFacade assistantFacade;
   @Mock RefreshTokenService refreshTokenService;
   @Mock AdminAuditLogRepository auditLog;
   @Mock AdminAuditService auditService;
@@ -79,6 +81,7 @@ class ComplianceServiceTest {
             farms,
             users,
             identityFacade,
+            assistantFacade,
             refreshTokenService,
             auditLog,
             auditService);
@@ -205,6 +208,27 @@ class ComplianceServiceTest {
     order.verify(farms).hardDeleteById(FARM);
   }
 
+  @Test
+  void purgeErasesTheFarmsAssistantHistory_whichNoForeignKeyCascadesTo() {
+    farm(LocalDateTime.now().minusDays(40));
+    exportedAt(LocalDateTime.now().minusDays(1));
+
+    service.purgeFarm(FARM, FARM_NAME);
+
+    var order = org.mockito.Mockito.inOrder(assistantFacade, farms);
+    order.verify(assistantFacade).eraseFarmHistory(FARM);
+    order.verify(farms).hardDeleteById(FARM);
+  }
+
+  @Test
+  void aRefusedPurgeLeavesTheAssistantHistoryAlone() {
+    farm(null);
+
+    assertThatThrownBy(() -> service.purgeFarm(FARM, FARM_NAME))
+        .isInstanceOf(BusinessRuleException.class);
+    verify(assistantFacade, never()).eraseFarmHistory(anyLong());
+  }
+
   // --- anonymisation -------------------------------------------------------
 
   private User user(Long id, UserRole role) {
@@ -226,6 +250,8 @@ class ComplianceServiceTest {
 
     assertThat(placeholder).isEqualTo("anonymise-7@supprime.invalid");
     verify(refreshTokenService).revokeAllForUser(7L);
+    // The questions typed to the assistant are kept verbatim: they are personal data too.
+    verify(assistantFacade).eraseUserHistory(7L);
     verify(auditService)
         .record(eq("compliance.user.anonymize"), eq("User"), eq(7L), eq(null), any());
   }
@@ -236,6 +262,7 @@ class ComplianceServiceTest {
 
     assertThatThrownBy(() -> service.anonymizeUser(ACTOR)).isInstanceOf(ForbiddenException.class);
     verify(identityFacade, never()).anonymize(anyLong());
+    verify(assistantFacade, never()).eraseUserHistory(anyLong());
   }
 
   @Test

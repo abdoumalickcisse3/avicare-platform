@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -14,6 +15,16 @@ public interface AssistantAuditRepository extends JpaRepository<AssistantAudit, 
 
   /** How many interactions a user has logged since {@code since} — the daily-quota meter. */
   long countByUserIdAndCreatedAtGreaterThanEqual(Long userId, LocalDateTime since);
+
+  /** Erasure of an account (ADR-008: no FK, so nothing cascades here). Returns rows deleted. */
+  @Modifying
+  @Query("DELETE FROM AssistantAudit a WHERE a.userId = :userId")
+  int purgeByUserId(@Param("userId") Long userId);
+
+  /** Erasure of a farm (ADR-008: no FK, so nothing cascades here). Returns rows deleted. */
+  @Modifying
+  @Query("DELETE FROM AssistantAudit a WHERE a.farmId = :farmId")
+  int purgeByFarmId(@Param("farmId") Long farmId);
 
   /**
    * The user's most recent ANSWER interactions on the farm since {@code since} (newest first) —

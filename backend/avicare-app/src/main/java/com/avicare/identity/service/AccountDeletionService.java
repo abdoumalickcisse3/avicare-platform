@@ -1,5 +1,6 @@
 package com.avicare.identity.service;
 
+import com.avicare.assistant.api.AssistantFacade;
 import com.avicare.common.api.exception.BusinessRuleException;
 import com.avicare.common.api.exception.ForbiddenException;
 import com.avicare.common.api.exception.NotFoundException;
@@ -40,6 +41,9 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Farms where the person is only a manager, a field worker or a vet are left untouched: they
  * were never theirs. Their membership simply stops working, since the account no longer
  * authenticates.
+ *
+ * <p>What they asked the assistant goes too, on every farm: those turns keep the question as typed,
+ * which is personal data whoever owns the farm.
  */
 @Service
 @RequiredArgsConstructor
@@ -49,6 +53,7 @@ public class AccountDeletionService {
   private final UserRepository users;
   private final IdentityFacade identityFacade;
   private final TenancyFacade tenancyFacade;
+  private final AssistantFacade assistantFacade;
   private final RefreshTokenService refreshTokenService;
   private final PasswordEncoder passwordEncoder;
 
@@ -86,8 +91,12 @@ public class AccountDeletionService {
 
     List<Long> ownedFarms = tenancyFacade.listOwnedFarmIds(userId);
     for (Long farmId : ownedFarms) {
+      // No FK from the assistant's tables (ADR-008): the farm's delete cascade does not reach them.
+      assistantFacade.eraseFarmHistory(farmId);
       tenancyFacade.purgeFarm(farmId);
     }
+    // The questions are kept verbatim; on farms they do not own too, they are still theirs.
+    assistantFacade.eraseUserHistory(userId);
 
     identityFacade.anonymize(userId);
     refreshTokenService.revokeAllForUser(userId);
