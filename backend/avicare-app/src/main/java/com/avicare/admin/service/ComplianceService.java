@@ -3,6 +3,7 @@ package com.avicare.admin.service;
 import com.avicare.admin.dto.response.FarmPurgePreview;
 import com.avicare.admin.repository.AdminAuditLogRepository;
 import com.avicare.admin.spi.FarmDataExporter;
+import com.avicare.assistant.api.AssistantFacade;
 import com.avicare.common.api.exception.BusinessRuleException;
 import com.avicare.common.api.exception.ForbiddenException;
 import com.avicare.common.api.exception.NotFoundException;
@@ -53,6 +54,7 @@ public class ComplianceService {
   private final FarmRepository farms;
   private final UserRepository users;
   private final IdentityFacade identityFacade;
+  private final AssistantFacade assistantFacade;
   private final RefreshTokenService refreshTokenService;
   private final AdminAuditLogRepository auditLog;
   private final AdminAuditService auditService;
@@ -145,6 +147,8 @@ public class ComplianceService {
         farmId,
         farmId,
         Map.of("farmName", farm.getName(), "counts", preview.counts()));
+    // No FK from the assistant's tables (ADR-008): the cascade below does not reach them.
+    assistantFacade.eraseFarmHistory(farmId);
     farms.hardDeleteById(farmId);
     log.warn("Farm {} purged permanently", farmId);
   }
@@ -172,6 +176,8 @@ public class ComplianceService {
     }
 
     String previousEmail = user.getEmail();
+    // The assistant keeps each question verbatim, with no FK to cascade from (ADR-008).
+    assistantFacade.eraseUserHistory(userId);
     String placeholder = identityFacade.anonymize(userId);
     refreshTokenService.revokeAllForUser(userId);
     auditService.record(
