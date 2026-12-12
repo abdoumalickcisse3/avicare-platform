@@ -5,10 +5,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.avicare.assistant.api.AssistantFacade;
 import com.avicare.common.api.exception.BusinessRuleException;
 import com.avicare.common.api.exception.ForbiddenException;
 import com.avicare.common.api.exception.NotFoundException;
@@ -38,6 +40,7 @@ class AccountDeletionServiceTest {
   @Mock private UserRepository users;
   @Mock private IdentityFacade identityFacade;
   @Mock private TenancyFacade tenancyFacade;
+  @Mock private AssistantFacade assistantFacade;
   @Mock private RefreshTokenService refreshTokenService;
   @Mock private PasswordEncoder passwordEncoder;
 
@@ -75,6 +78,22 @@ class AccountDeletionServiceTest {
   }
 
   @Test
+  @DisplayName("erases what was asked to the assistant: the owned farms' turns and the user's own")
+  void erasesAssistantHistory() {
+    accountExistsWithGoodPassword();
+    when(tenancyFacade.listOwnedFarmIds(USER_ID)).thenReturn(List.of(8L));
+
+    service.deleteOwnAccount(USER_ID, PASSWORD);
+
+    // No FK from the assistant's tables (ADR-008), so the farm's cascade would miss them.
+    var order = inOrder(assistantFacade, tenancyFacade, identityFacade);
+    order.verify(assistantFacade).eraseFarmHistory(8L);
+    order.verify(tenancyFacade).purgeFarm(8L);
+    order.verify(assistantFacade).eraseUserHistory(USER_ID);
+    order.verify(identityFacade).anonymize(USER_ID);
+  }
+
+  @Test
   @DisplayName("an account that owns nothing takes no farm with it")
   void memberOnlyAccountLeavesFarmsAlone() {
     accountExistsWithGoodPassword();
@@ -102,6 +121,8 @@ class AccountDeletionServiceTest {
     verify(tenancyFacade, never()).purgeFarm(anyLong());
     verify(identityFacade, never()).anonymize(anyLong());
     verify(refreshTokenService, never()).revokeAllForUser(anyLong());
+    verify(assistantFacade, never()).eraseUserHistory(anyLong());
+    verify(assistantFacade, never()).eraseFarmHistory(anyLong());
   }
 
   @Test
