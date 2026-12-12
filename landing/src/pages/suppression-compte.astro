@@ -1,0 +1,95 @@
+---
+// Page publique de suppression de compte. Google Play l'exige en plus du bouton dans l'app :
+// quelqu'un qui a désinstallé l'application ou perdu son téléphone doit pouvoir demander la
+// suppression sans elle. C'est l'URL déclarée dans la Play Console (« Suppression de compte »).
+//
+// Ce qui est effacé suit AccountDeletionService — si la règle change là-bas, elle change ici.
+// Les libellés des étapes sont ceux des écrans : mobile (onglet Profil → Mon profil,
+// DeleteAccountSheet, mot de confirmation SUPPRIMER) et web (menu du compte → Mon profil).
+import Base from "../layouts/Base.astro";
+
+const title = "Supprimer son compte Jawdi | Jawdi";
+const description =
+  "Comment supprimer votre compte Jawdi et ce qui est effacé : depuis l'application ou sur simple demande.";
+const partnerEmail = import.meta.env.PUBLIC_PARTNER_EMAIL || "contact@jawdi.app";
+---
+
+<Base title={title} description={description}>
+  <section class="phero">
+    <div class="inner">
+      <span class="pill">Votre compte</span>
+      <h1>Supprimer son compte Jawdi</h1>
+      <p class="sub">Depuis l'application, en une minute — ou sur simple demande.</p>
+    </div>
+  </section>
+
+  <section class="panel reveal">
+    <div class="legal">
+      <h2>1. Depuis l'application mobile</h2>
+      <ol>
+        <li>Ouvrez Jawdi et touchez l'onglet <strong>Profil</strong>.</li>
+        <li>Touchez <strong>Mon profil</strong>, puis <strong>Supprimer mon compte</strong>.</li>
+        <li>
+          Jawdi affiche ce qui sera effacé. Retapez votre mot de passe, écrivez{" "}
+          <strong>SUPPRIMER</strong>, puis touchez <strong>Supprimer définitivement</strong>.
+        </li>
+      </ol>
+
+      <h2>2. Depuis l'application web</h2>
+      <p>
+        Sur <a href="https://app.jawdi.app">app.jawdi.app</a>, cliquez sur votre nom en haut à
+        droite, puis <strong>Mon profil</strong> et <strong>Supprimer mon compte</strong>.
+      </p>
+
+      <h2>3. Sans l'application</h2>
+      <p>
+        Vous n'avez plus l'application, ou plus accès à votre compte&nbsp;? Écrivez-nous à
+        {" "}<a href={`mailto:${partnerEmail}?subject=Suppression%20de%20mon%20compte%20Jawdi`}>{partnerEmail}</a>
+        {" "}ou depuis la <a href="/contact">page Contact</a>, en indiquant le numéro de
+        téléphone ou l'email de votre compte. Nous vérifions que la demande vient bien du
+        titulaire du compte, puis nous procédons à la suppression et vous le confirmons.
+      </p>
+
+      <h2>4. Ce qui est effacé</h2>
+      <ul>
+        <li>
+          <strong>Votre identité</strong>&nbsp;: nom, numéro de téléphone, email et mot de passe
+          sont effacés immédiatement. Le compte devient anonyme et ne peut plus se connecter.
+        </li>
+        <li>
+          <strong>Les fermes dont vous êtes propriétaire</strong>&nbsp;: effacées avec tout leur
+          contenu — lots, saisies, stocks, clients, ventes, factures, dépenses — et l'accès de
+          tous leurs membres. Si vous voulez garder vos factures pour votre comptabilité,
+          exportez-les avant.
+        </li>
+        <li>
+          <strong>Les alertes</strong> de ces fermes.
+        </li>
+      </ul>
+
+      <h2>5. Ce qui est conservé</h2>
+      <ul>
+        <li>
+          <strong>Les fermes où vous n'êtes que gérant, ouvrier ou vétérinaire</strong>{" "}
+          appartiennent à quelqu'un d'autre&nbsp;: elles restent intactes. Les saisies que vous y
+          avez faites y restent, rattachées à un compte anonyme.
+        </li>
+        <li>
+          <strong>Les questions posées à Jawdi IA</strong> restent dans le journal de
+          l'assistant, rattachées au compte devenu anonyme. Pour qu'elles soient effacées aussi,
+          écrivez-nous (voir §&nbsp;3).
+        </li>
+        <li>
+          <strong>Les sauvegardes</strong> de la base de données contiennent encore vos données
+          pendant au plus 90 jours, puis disparaissent d'elles-mêmes. Elles ne servent qu'à
+          restaurer le service en cas de panne.
+        </li>
+      </ul>
+      <p>
+        La suppression est définitive&nbsp;: un compte supprimé ne peut pas être restauré. Pour
+        en savoir plus sur vos données, consultez notre
+        {" "}<a href="/confidentialite">politique de confidentialité</a>.
+      </p>
+    </div>
+  </section>
+</Base>

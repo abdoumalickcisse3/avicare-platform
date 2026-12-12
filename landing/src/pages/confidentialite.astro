@@ -1,23 +1,24 @@
 ---
-// Politique de confidentialité — gabarit standard FR (responsable du
-// traitement, données collectées, finalités, base légale, conservation,
-// destinataires, droits, cookies). Contenu placeholder pour tout ce qui
-// engage juridiquement le porteur du projet (DPO, durées de
-// conservation précises, sous-traitants réels) — jetons `{{PLACEHOLDER}}`
-// explicites, jamais de valeur inventée. Voir la liste complète dans
-// task-5-report.md.
+// Politique de confidentialité — couvre le site vitrine ET l'application (web + mobile), parce
+// que c'est l'adresse donnée à l'App Store et à Google Play. Chaque affirmation doit rester vraie
+// dans le code : si un prestataire, une donnée ou une durée change, cette page change dans la
+// même PR (règle "claims discipline").
 //
-// État réel documenté honnêtement (règle "claims discipline") : Google
-// Analytics est actif sur le site vitrine depuis 2026-09-03, configuré
-// SANS COOKIE (client_storage: 'none', IP anonymisée, signaux
-// publicitaires désactivés) — voir components/Analytics.astro. Aucune
-// mesure sur l'application ni la console. Le formulaire de contact reste
-// inerte (mailto, aucune donnée reçue par un serveur depuis ce site).
+// D'où viennent les faits écrits ici :
+// - suppression : AccountDeletionService (compte anonymisé, fermes possédées effacées)
+// - sauvegardes : infra/scripts/backup-db.sh (14 jours sur le serveur) + règle de cycle de vie
+//   de 90 jours sur le bucket Backblaze B2 (posée côté B2 : `rclone copy` ne purge rien)
+// - traces de requêtes : RequestTracePurgeJob, 30 jours (infra/DEPLOY.md)
+// - hébergeur : Contabo GmbH (RIPE, adresse IP de app.jawdi.app)
+// - prestataires : application.yml (anthropic, konekt, expo push) ; Analytics.astro (site seul)
+// - l'app mobile n'envoie ni audio ni photo : la reconnaissance vocale tourne dans le service du
+//   téléphone, seul le texte transcrit part au serveur
+// - partage partenaire révocable : DELETE FarmerPartnerController /{membershipId}
 import Base from "../layouts/Base.astro";
 
 const title = "Politique de confidentialité | Jawdi";
 const description = "Comment Jawdi collecte, utilise et protège vos données personnelles.";
-const lastUpdated = "17 juillet 2026";
+const lastUpdated = "12 décembre 2026";
 const partnerEmail = import.meta.env.PUBLIC_PARTNER_EMAIL || "contact@jawdi.app";
 ---
 
@@ -33,116 +34,202 @@ const partnerEmail = import.meta.env.PUBLIC_PARTNER_EMAIL || "contact@jawdi.app"
   <section class="panel reveal">
     <div class="legal">
       <p class="legal-notice">
-        Cette page est un gabarit à finaliser juridiquement. Chaque bloc
-        <code>&#123;&#123;PLACEHOLDER&#125;&#125;</code> doit être remplacé par une information exacte
-        avant toute mise en ligne publique définitive du site.
+        En bref&nbsp;: nous collectons ce qu'il faut pour faire tourner votre compte et votre
+        ferme, rien de plus. Nous ne vendons aucune donnée, l'application ne contient ni
+        publicité ni mesure d'audience, et vous pouvez supprimer votre compte vous-même depuis
+        l'application (<a href="/suppression-compte">voir comment</a>).
       </p>
 
       <h2>1. Responsable du traitement</h2>
       <p>
-        Le responsable du traitement des données décrites ici est <strong>{"{{RAISON_SOCIALE}}"}</strong>,
-        {" "}
-        <strong>{"{{ADRESSE_SIEGE}}"}</strong>. Pour toute question relative à vos données,
-        contactez <strong>{"{{CONTACT_DPO_OU_RESPONSABLE}}"}</strong> à{" "}
-        <a href={`mailto:${partnerEmail}`}>{partnerEmail}</a>.
+        Jawdi est édité par <strong>Abdou Malick Cissé</strong>, entrepreneur individuel,
+        à <strong>Dakar, Sénégal</strong>. Pour toute question relative à vos données,
+        écrivez à <a href={`mailto:${partnerEmail}`}>{partnerEmail}</a>.
+      </p>
+      <p>
+        Cette politique couvre le site <code>jawdi.app</code>, l'application web
+        (<code>app.jawdi.app</code>) et l'application mobile Jawdi (Android et iPhone).
       </p>
 
       <h2>2. Ce que nous collectons</h2>
+      <p><strong>Dans l'application (web et mobile)</strong>&nbsp;:</p>
+      <ul>
+        <li>
+          <strong>Votre compte</strong>&nbsp;: nom, numéro de téléphone, adresse email et mot de
+          passe (conservé uniquement sous forme hachée, jamais en clair).
+        </li>
+        <li>
+          <strong>Les données de votre ferme</strong>, que vous saisissez vous-même&nbsp;: lots,
+          effectifs, mortalité, pesées, aliment, stocks, soins et vaccinations, clients, ventes,
+          factures, dépenses, salaires.
+        </li>
+        <li>
+          <strong>Vos échanges avec Jawdi IA</strong>&nbsp;: les questions que vous posez et les
+          réponses, conservées pour l'historique de la conversation.
+        </li>
+        <li>
+          <strong>Un identifiant de notification</strong> de votre téléphone, si vous acceptez
+          les notifications, pour vous envoyer les alertes de votre ferme.
+        </li>
+        <li>
+          <strong>Des traces techniques</strong> (date, adresse IP, requête, erreur) pour
+          diagnostiquer les pannes et protéger le service contre les abus.
+        </li>
+      </ul>
       <p>
-        Sur ce site vitrine&nbsp;: aucune création de compte, et aucun cookie déposé sur votre
-        appareil — la mesure d'audience est configurée sans cookie (voir §&nbsp;6).
-        Si vous nous écrivez via la page Contact, le formulaire ouvre votre
-        propre client mail (aucune donnée n'est reçue par un serveur depuis cette page)&nbsp;;
-        les informations que vous choisissez d'envoyer par email (nom, téléphone, message) ne
-        sont alors traitées que dans le cadre de cet échange.
+        <strong>La saisie vocale</strong> utilise le service de reconnaissance vocale de votre
+        téléphone (Google sur Android, Apple sur iPhone). Jawdi ne reçoit que le texte
+        transcrit, jamais l'enregistrement audio. L'application ne lit ni vos photos, ni vos
+        contacts, ni votre position.
       </p>
-      <p>
-        Dans l'application Jawdi (accessible via « Commencer gratuitement »)&nbsp;: les
-        données de compte (nom, téléphone/email, mot de passe) et les données d'élevage que
-        vous saisissez vous-même (lots, ventes, stock, dépenses). Chaque ferme est isolée des
-        autres fermes de la plateforme.
-      </p>
+      <p><strong>Sur le site vitrine</strong>&nbsp;:</p>
+      <ul>
+        <li>
+          Le <strong>questionnaire</strong> enregistre vos réponses sur votre élevage et, si vous
+          le laissez, votre numéro WhatsApp — utilisé uniquement pour vous envoyer les résultats.
+          Les résultats publiés sont agrégés&nbsp;: aucune réponse individuelle n'est rendue
+          publique.
+        </li>
+        <li>
+          Le <strong>formulaire de contact</strong> ouvre WhatsApp ou votre messagerie&nbsp;: il
+          n'envoie rien à nos serveurs. Ce que vous choisissez de nous écrire ne sert qu'à vous
+          répondre.
+        </li>
+        <li>Une mesure d'audience sans cookie (voir §&nbsp;6).</li>
+      </ul>
 
       <h2>3. Pourquoi nous les utilisons</h2>
       <p>
-        Pour faire fonctionner votre compte et votre ferme sur Jawdi, répondre à vos
-        demandes, et — si vous y consentez à l'avenir — pour vous informer de l'évolution du
-        produit. Nous ne revendons pas vos données et ne les partageons pas avec d'autres
-        éleveurs ou fermes.
+        Pour faire fonctionner votre compte et votre ferme&nbsp;: calculer vos indicateurs, vous
+        envoyer les alertes que vous attendez (mortalité anormale, stock bas, vaccination en
+        retard, facture impayée), vous permettre de réinitialiser votre mot de passe, et
+        répondre à vos demandes. Chaque ferme est isolée des autres&nbsp;: un éleveur ne voit
+        jamais les données d'un autre, et, dans votre ferme, chacun ne voit que ce que son rôle
+        autorise.
+      </p>
+      <p>
+        Nous ne vendons pas vos données, ne les louons pas, et ne les utilisons pas pour de la
+        publicité.
       </p>
 
       <h2>4. Base légale et durée de conservation</h2>
       <p>
-        Base légale&nbsp;: <strong>{"{{BASE_LEGALE}}"}</strong> (ex. exécution du contrat de
-        service, intérêt légitime, consentement selon le cas).
+        <strong>Base légale</strong>&nbsp;: l'exécution du service que vous avez demandé en
+        créant votre compte&nbsp;; votre consentement pour les notifications et pour le numéro
+        laissé au questionnaire&nbsp;; notre intérêt légitime pour les traces techniques et la
+        sécurité du service.
       </p>
       <p>
-        Durée de conservation&nbsp;: <strong>{"{{DUREE_CONSERVATION}}"}</strong>. Les données
-        d'un compte fermé sont <strong>{"{{MODALITES_SUPPRESSION}}"}</strong>.
+        <strong>Durée</strong>&nbsp;: vos données sont conservées tant que votre compte est
+        actif. Les traces techniques des requêtes sont effacées au bout de 30 jours. Les
+        sauvegardes de la base de données sont conservées 14 jours sur le serveur et 90 jours au
+        plus sur le second site de sauvegarde.
+      </p>
+      <p>
+        <strong>Quand vous supprimez votre compte</strong>&nbsp;: votre nom, votre téléphone et
+        votre email sont effacés immédiatement — le compte devient anonyme et ne peut plus se
+        connecter. Les fermes dont vous êtes propriétaire sont effacées avec tout leur contenu
+        (lots, ventes, factures, dépenses) et l'accès de leurs membres. Les fermes où vous
+        n'êtes que gérant, ouvrier ou vétérinaire ne sont pas touchées. Les questions posées à
+        Jawdi IA restent dans son journal, rattachées au compte devenu anonyme, sauf si vous nous
+        demandez de les effacer. Les copies présentes
+        dans les sauvegardes disparaissent au plus tard 90 jours après. Le détail est sur la
+        page <a href="/suppression-compte">Supprimer son compte</a>.
       </p>
 
       <h2>5. Qui y a accès</h2>
       <p>
-        Vos données sont hébergées chez <strong>{"{{HEBERGEUR_APPLICATIF}}"}</strong>. Elles
-        peuvent être accessibles à nos prestataires techniques strictement nécessaires au
-        fonctionnement du service (hébergement, sauvegarde) — liste complète&nbsp;:
-        {" "}
-        <strong>{"{{LISTE_SOUS_TRAITANTS}}"}</strong>. Nous ne vendons ni ne louons vos
-        données à des tiers à des fins commerciales.
+        Dans l'application, personne d'autre que vous et les membres que vous ajoutez à votre
+        ferme ne voit vos données. Pour faire fonctionner le service, nous faisons appel à ces
+        prestataires, qui ne reçoivent que ce dont ils ont besoin&nbsp;:
+      </p>
+      <ul>
+        <li>
+          <strong>Contabo GmbH</strong> (Munich, Allemagne)&nbsp;: hébergement des serveurs et de
+          la base de données.
+        </li>
+        <li>
+          <strong>Backblaze</strong>&nbsp;: stockage de la copie de sauvegarde sur un second
+          site.
+        </li>
+        <li>
+          <strong>Anthropic</strong>&nbsp;: lorsque vous utilisez Jawdi IA, votre question et les
+          chiffres de votre ferme nécessaires pour y répondre lui sont transmis pour produire la
+          réponse.
+        </li>
+        <li>
+          <strong>Konekt</strong> (passerelle WhatsApp)&nbsp;: envoi des alertes et des codes de
+          réinitialisation de mot de passe sur votre numéro WhatsApp.
+        </li>
+        <li>
+          <strong>Expo</strong>&nbsp;: acheminement des notifications vers votre téléphone.
+        </li>
+        <li>
+          <strong>Google</strong>&nbsp;: mesure d'audience sans cookie, sur le site vitrine
+          uniquement.
+        </li>
+      </ul>
+      <p>
+        Si vous rattachez votre ferme à un partenaire (provendier, vétérinaire), il ne voit que
+        les informations que vous avez choisi de partager avec lui, et vous pouvez mettre fin à
+        ce partage à tout moment.
       </p>
 
       <h2>6. Cookies et mesure d'audience</h2>
       <p>
-        Ce site utilise <strong>Google Analytics</strong> pour mesurer sa fréquentation, configuré
-        de manière à <strong>ne déposer aucun cookie</strong> et à n'enregistrer aucun identifiant
-        persistant sur votre appareil. Concrètement&nbsp;: nous voyons combien de personnes
-        consultent le site, depuis quel pays et quelle page les a amenées ici&nbsp;; nous ne
-        pouvons pas vous reconnaître d'une visite à l'autre.
+        Le site vitrine utilise <strong>Google Analytics</strong> pour mesurer sa fréquentation,
+        configuré de manière à <strong>ne déposer aucun cookie</strong> et à n'enregistrer aucun
+        identifiant persistant sur votre appareil. Nous voyons combien de personnes consultent le
+        site, depuis quel pays et quelle page les a amenées ici&nbsp;; nous ne pouvons pas vous
+        reconnaître d'une visite à l'autre. Votre adresse IP est anonymisée et les fonctions
+        publicitaires de Google sont désactivées.
       </p>
       <p>
-        Votre adresse IP est anonymisée avant tout traitement. Les fonctions publicitaires de
-        Google (signaux inter-appareils, personnalisation des annonces) sont
-        <strong>désactivées</strong>&nbsp;: ce site ne fait pas de publicité et ne construit aucun
-        profil.
+        Aucun traceur n'étant déposé, il n'y a pas de consentement à recueillir. Si nous activions
+        un jour une mesure avec cookie, cette politique serait mise à jour <strong>avant</strong>{" "}
+        sa mise en service et le refus vous serait proposé.
       </p>
       <p>
-        Aucun traceur n'étant déposé sur votre appareil, il n'y a pas de consentement à recueillir
-        ni de bannière à accepter. Si nous activions un jour une mesure avec cookie, cette
-        politique serait mise à jour <strong>avant</strong> sa mise en service et le refus vous
-        serait proposé.
-      </p>
-      <p>
-        Cette mesure ne concerne que le <strong>site vitrine</strong>. L'application
-        (<code>app.jawdi.app</code>) et la console d'administration ne comportent aucun outil de
-        mesure d'audience&nbsp;: les données d'élevage de nos clients ne sont transmises à aucun
-        tiers.
+        L'application (web et mobile) ne contient <strong>aucun outil de mesure d'audience ni de
+        publicité</strong>.
       </p>
 
       <h2>7. Vos droits</h2>
       <p>
-        Conformément à la réglementation applicable sur la protection des données personnelles,
-        vous disposez d'un droit d'accès, de rectification, de suppression et d'opposition sur
-        vos données. Pour l'exercer, écrivez-nous depuis la <a href="/contact">page Contact</a>{" "}
-        ou à <a href={`mailto:${partnerEmail}`}>{partnerEmail}</a>. Vous pouvez également
-        adresser une réclamation à l'autorité compétente en matière de protection des données
-        personnelles de votre pays (au Sénégal&nbsp;: la Commission de protection des données
-        personnelles — CDP).
+        Vous disposez d'un droit d'accès, de rectification, de suppression, de portabilité et
+        d'opposition sur vos données. Vous pouvez supprimer votre compte vous-même depuis
+        l'application&nbsp;; pour le reste, ou si vous n'avez plus accès à l'application,
+        écrivez-nous depuis la <a href="/contact">page Contact</a> ou à
+        {" "}<a href={`mailto:${partnerEmail}`}>{partnerEmail}</a>.
+      </p>
+      <p>
+        Vous pouvez également adresser une réclamation à l'autorité de protection des données de
+        votre pays (au Sénégal&nbsp;: la Commission de protection des données personnelles —
+        CDP).
       </p>
 
       <h2>8. Sécurité</h2>
       <p>
-        Nous prenons des mesures raisonnables pour protéger vos données (mots de passe
-        hachés, jamais stockés en clair&nbsp;; accès restreint par ferme et par rôle).
-        Aucun système n'est toutefois
-        infaillible&nbsp;: en cas d'incident affectant vos données, nous vous en informerons
-        conformément à nos obligations légales.
+        Toutes les communications avec Jawdi sont chiffrées (HTTPS). Les mots de passe sont
+        hachés, jamais stockés en clair. L'accès aux données est restreint par ferme et par rôle,
+        la suppression d'un compte exige de retaper son mot de passe, et la base est sauvegardée
+        chaque nuit sur un second site. Aucun système n'est toutefois infaillible&nbsp;: en cas
+        d'incident affectant vos données, nous vous en informerons conformément à nos
+        obligations légales.
       </p>
 
-      <h2>9. Modifications de cette politique</h2>
+      <h2>9. Mineurs</h2>
       <p>
-        Cette politique peut évoluer avec le produit. La date de dernière mise à jour figure en
-        haut de cette page&nbsp;; en cas de changement important, nous vous en informerons par
-        un moyen raisonnable.
+        Jawdi est un outil professionnel destiné aux éleveurs et à leurs équipes. Il ne
+        s'adresse pas aux personnes de moins de 18 ans et nous ne collectons pas sciemment leurs
+        données.
+      </p>
+
+      <h2>10. Modifications de cette politique</h2>
+      <p>
+        Cette politique évolue avec le produit. La date de dernière mise à jour figure en haut de
+        cette page&nbsp;; en cas de changement important, nous vous en informerons par un moyen
+        raisonnable.
       </p>
     </div>
   </section>
